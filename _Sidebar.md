@@ -1,4 +1,5 @@
 - [Home](Home)
+- [Comparison](Comparison)
 - [Compatibility](Compatibility)
 - [Container Startup Order](Container-Startup-Order)
 - [Customization](Customization)
