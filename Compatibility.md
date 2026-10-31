@@ -14,7 +14,7 @@ The cage is started with an `apparmor` option, so WSL2 needs AppArmor in its LSM
 
    ```ini
    [wsl2]
-   kernelCommandLine = lsm=apparmor,landlock,lockdown,yama,loadpin,safesetid,integrity,selinux,tomoyo,bpf
+   kernelCommandLine = lsm=apparmor,bpf,integrity,landlock,loadpin,lockdown,safesetid,selinux,tomoyo,yama
    ```
 
 2. **(WSL)** Open `/etc/fstab`:
