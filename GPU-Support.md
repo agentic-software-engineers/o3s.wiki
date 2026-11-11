@@ -1,4 +1,16 @@
-NVIDIA GPU passthrough requires the NVIDIA Container Toolkit on the Docker host.
+NVIDIA GPU access requires the NVIDIA Container Toolkit on the Docker host.
+
+**(Host)** Let the toolkit generate and refresh the CDI spec:
+
+```bash
+sudo systemctl enable --now nvidia-cdi-refresh.path nvidia-cdi-refresh.service
+```
+
+**(Host)** Confirm Docker sees the GPU, e.g. as `nvidia.com/gpu=all`:
+
+```bash
+docker info --format '{{json .DiscoveredDevices}}'
+```
 
 **(Host)** Add the cage's GPU reservation block, under `deploy.resources`:
 
@@ -9,8 +21,9 @@ nano .devcontainer/compose.yaml
 ```yaml
 reservations:
   devices:
-    - driver: nvidia
-      count: all
+    - driver: cdi
+      device_ids:
+        - nvidia.com/gpu=all
       capabilities: [gpu]
 ```
 
@@ -20,7 +33,7 @@ reservations:
 Dev Containers: Rebuild and Reopen in Container
 ```
 
-**See also**: [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+**See also**: [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), [CDI support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html)
 
 <details>
 <summary><b>WSL2</b></summary>
@@ -29,7 +42,13 @@ Dev Containers: Rebuild and Reopen in Container
 
 2. **(WSL)** Install the Container Toolkit in the Linux guest.
 
-3. Confirm the GPU shows up on each layer:
+3. **(WSL)** Generate the CDI spec. With systemd enabled in the distro, the refresh units above handle this. Otherwise, generate it by hand, and again after each driver update:
+
+   ```bash
+   sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
+   ```
+
+4. Confirm the GPU shows up on each layer:
 
    ```bash
    nvidia-smi
